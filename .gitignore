@@ -1,0 +1,5 @@
+# generated viewer and raw data contain customer conversations — never commit
+wa-chats-viewer.html
+*.json
+__pycache__/
+.DS_Store
