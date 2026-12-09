@@ -84,6 +84,16 @@
 </style>
 </head>
 <body>
+<div id="lock" style="display:none;position:fixed;inset:0;background:#f0f2f5;z-index:9;align-items:center;justify-content:center">
+  <form id="lockf" style="background:#fff;padding:28px 30px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.12);width:340px;text-align:center">
+    <div style="font-size:34px">🔒</div>
+    <h2 style="margin:6px 0 4px;font-size:18px">Cars24 WhatsApp chats</h2>
+    <p style="color:#667781;font-size:13px;margin:0 0 16px">Enter the password to view.</p>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Password" style="width:100%;padding:10px 12px;border:1px solid #d1d7db;border-radius:8px;font-size:15px">
+    <button style="margin-top:12px;width:100%;padding:10px;border:0;border-radius:8px;background:#00a884;color:#fff;font-size:15px;cursor:pointer">Unlock</button>
+    <div id="pwerr" style="color:#c0392b;font-size:13px;margin-top:10px;min-height:16px"></div>
+  </form>
+</div>
 <div class="app" id="app">
   <aside class="side">
     <header>
@@ -126,9 +136,19 @@ const listTime=ts=>{const k=dayKey(ts);const t=new Date().toLocaleDateString('en
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
 let DATA, view=[], shown=0, filt='all', sel=null;
 
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decrypt(E,pw){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(E.salt),iterations:E.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(E.iv)},key,ub(E.ct)));
+}
 async function load(){
-  const b64=$('#data').textContent.trim();
-  const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  const raw=$('#data').textContent.trim(); let bin;
+  if(raw.startsWith('{')){
+    const E=JSON.parse(raw); $('#lock').style.display='flex'; $('#pw').focus();
+    bin=await new Promise(res=>{$('#lockf').onsubmit=async ev=>{ev.preventDefault(); $('#pwerr').textContent='Unlocking…';
+      try{const b=await decrypt(E,$('#pw').value); $('#lock').style.display='none'; res(b)}catch(e){$('#pwerr').textContent='Wrong password.'}}});
+  } else bin=ub(raw);
   const txt=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   DATA=JSON.parse(txt);
   for(const c of DATA.chats){c._txt=c.ev.map(e=>(e.t||'')+' '+(e.msgs||[]).map(m=>(m.t||'')+' '+(m.btn||[]).join(' ')+' '+(m.c||[]).map(x=>x.b).join(' ')).join(' ')).join(' ').toLowerCase()}

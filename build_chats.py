@@ -206,6 +206,13 @@ def main():
             'to': D.datetime.fromtimestamp(max(c['last'] for c in chats), IST).strftime('%d %b'),
             'chats': len(chats), 'turns': sum(c['nu'] for c in chats)}
     payload = base64.b64encode(gzip.compress(json.dumps({'meta': meta, 'chats': chats}, ensure_ascii=False, separators=(',', ':')).encode())).decode()
+    import os, subprocess, tempfile
+    if os.environ.get('WA_VIEWER_PASS'):  # encrypt for public hosting; password only via env, never stored
+        d = tempfile.mkdtemp()
+        open(d + '/p.b64', 'w').write(payload)
+        subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'encrypt.mjs'), d + '/p.b64', d + '/e.json'], check=True)
+        payload = open(d + '/e.json').read()
+        os.remove(d + '/p.b64'); os.remove(d + '/e.json'); os.rmdir(d)
     html = open(__file__.replace('build_chats.py', 'viewer_template.html')).read().replace('__DATA__', payload)
     open(OUT, 'w').write(html)
     print('chats', len(chats), '| customer msgs', meta['turns'], '| with calls', sum(1 for c in chats if c['nc']), '| html MB', round(len(html) / 1e6, 1))
