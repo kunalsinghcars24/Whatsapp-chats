@@ -109,7 +109,7 @@
         <button class="chip" data-f="template">Got a template</button>
         <button class="chip" data-f="cars">Car search</button>
         <button class="chip" data-f="multi">2+ days</button>
-        <select class="chip" id="day"><option value="">Any day</option></select>
+        <select class="chip" id="dmode" title="How the date filter matches"><option value="last">Latest message on</option><option value="any">Any message on</option></select><select class="chip" id="day"><option value="">Any day</option></select>
         <select class="chip" id="sort"><option value="last">Latest first</option><option value="msgs">Most messages</option></select>
       </div>
     </div>
@@ -163,7 +163,7 @@ async function apply(){
   const digits=q.replace(/\D/g,''); if(digits.length>=10&&/^[\d\s+-]+$/.test(q)) ph=(await sha('wa'+digits.slice(-10))).slice(0,16);
   view=DATA.chats.filter(c=>{
     if(filt==='multi'){if(c.days.length<2)return false}else if(filt!=='all'&&!c.tags.includes(filt))return false;
-    if(day&&!c.days.includes(day))return false;
+    if(day&&($('#dmode').value==='last'?dayKey(c.last)!==day:!c.days.includes(day)))return false;
     if(ph)return c.h===ph;
     if(q&&!c._txt.includes(q))return false;
     return true});
@@ -218,7 +218,7 @@ function open(c){
 }
 $('#showcalls').onchange=()=>$('#thread').classList.toggle('hidecalls',!$('#showcalls').checked);
 let qt; $('#q').oninput=()=>{clearTimeout(qt);qt=setTimeout(apply,250)};
-$('#day').onchange=apply; $('#sort').onchange=apply;
+$('#day').onchange=apply; $('#dmode').onchange=apply; $('#sort').onchange=apply;
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button.chip');if(!b)return;filt=b.dataset.f;document.querySelectorAll('button.chip').forEach(x=>x.classList.toggle('on',x===b));apply()});
 load();
 </script>
