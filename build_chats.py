@@ -9,7 +9,8 @@ IST = D.timezone(D.timedelta(hours=5, minutes=30))
 
 # ---------- masking ----------
 def mask_phone(p):
-    return p[:2] + 'XXXXX' + p[-3:] if len(p) == 10 else 'XXXXXXXXXX'
+    # phone numbers are shown in full (requested 11 Dec); other PII stays masked
+    return p if len(p) == 10 else 'XXXXXXXXXX'
 def mask_text(s):
     if not s: return s
     s = re.sub(r'https?://\S+', lambda m: '🔗 ' + (urlparse(m.group(0)).netloc or 'link'), s)
@@ -17,7 +18,7 @@ def mask_text(s):
     s = re.sub(r'\b([A-Za-z]{5})(\d{4})([A-Za-z])\b', lambda m: m.group(1)[:2].upper() + 'XXXXX' + m.group(2)[-2:] + m.group(3).upper(), s)  # PAN
     s = re.sub(r'\b(\d{4})[ -]?(\d{4})[ -]?(\d{4})\b', lambda m: 'XXXX XXXX ' + m.group(3), s)  # Aadhaar-like
     s = re.sub(r'(?<!\d)(?:\+?91[ -]?)?([6-9]\d{9})(?!\d)', lambda m: mask_phone(m.group(1)), s)  # phones
-    s = re.sub(r'(?<!\d)\d{9,18}(?!\d)', lambda m: 'X' * (len(m.group(0)) - 4) + m.group(0)[-4:], s)  # account numbers
+    s = re.sub(r'(?<!\d)\d{9,18}(?!\d)', lambda m: m.group(0) if re.fullmatch(r'[6-9]\d{9}', m.group(0)) else 'X' * (len(m.group(0)) - 4) + m.group(0)[-4:], s)  # account numbers (phones left as is)
     s = re.sub(r'\b(\d{1,2})[/-](\d{1,2})[/-]((?:19|20)\d{2})\b', r'XX/XX/\3', s)  # DOB
     s = re.sub(r'\b((?:19|20)\d{2})-(\d{2})-(\d{2})\b', r'\1-XX-XX', s)
     s = re.sub(r'(?i)(name\s*[:：]\s*)([^\n,]+)', lambda m: m.group(1) + ' '.join(w[0] + '*' * (len(w) - 1) for w in m.group(2).split()), s)
