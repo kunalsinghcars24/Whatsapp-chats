@@ -190,6 +190,7 @@ def main():
         if any(e['who'] == 'tpl' for e in ev): tags.append('template')
         if any(e.get('m') for e in wa): tags.append('media')
         if re.search(r'advisor|callback', flat): tags.append('advisor')
+        if re.search(r'bank statement|banking|bank account|bank details|account aggregator|net ?banking|salary slip|bank ka statement|upload statements|बैंक', flat) or any(e['who'] == 'tpl' and e.get('title') == TPL['BANKING'][0] for e in ev): tags.append('banking')
         last = max(e['ts'] for e in wa)
         lastmsg = next((e for e in reversed(wa)), None)
         prev = (lastmsg.get('t') if lastmsg['who'] == 'u' else (lastmsg['msgs'][0].get('t') if lastmsg['msgs'] else '')) or ('📷 Photo' if lastmsg.get('m') else '')
