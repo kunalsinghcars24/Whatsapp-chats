@@ -1,27 +1,324 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>C2C loan calling — work done and results</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C2C loan calling — work done and results (13 Nov – 16 Dec 2026)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f5ff;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#0f172b}
-form{background:#fff;border:1px solid #e5e5e5;border-radius:16px;padding:28px 28px 22px;width:min(360px,90vw)}
-h1{font-size:18px;margin:0 0 4px}p{color:#62748e;font-size:13px;margin:0 0 16px}
-input{width:100%;box-sizing:border-box;font:15px system-ui;padding:10px 12px;border:1px solid #d4d4d8;border-radius:10px}
-button{margin-top:12px;width:100%;font:600 14px system-ui;color:#fff;background:#4736fe;border:0;border-radius:9999px;padding:10px;cursor:pointer}
-#err{color:#c10007;font-size:13px;min-height:18px;margin-top:8px}
-</style></head><body>
-<form id="f"><h1>C2C loan calling — work done</h1><p>Internal page. Enter the password to open it.</p>
-<input id="pw" type="password" autocomplete="current-password" placeholder="Password" autofocus>
-<button type="submit">Open</button><div id="err"></div></form>
+:root{
+  --bg:#ffffff; --tint:#f6f5ff; --wash:#f1f5f9; --ink:#0f172b; --ink2:#314158; --muted:#62748e; --line:#e5e5e5;
+  --brand:#4736fe; --brand-soft:#edebff; --brand-softer:#f6f5ff; --on-brand:#fff;
+  --good:#15803d; --good-soft:#dcfce7; --warn:#b45309; --warn-soft:#fef3c7; --bad:#c10007; --bad-soft:#fee2e2;
+  --s1:#4736fe; --s2:#eb6834; --s3:#1baf7a; --d2:none; --d3:none;
+  --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"Geist Mono",ui-monospace,monospace;
+  --r:16px; --pill:9999px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0a0a0a; --tint:#141414; --wash:#1c1c1c; --ink:#f5f5f5; --ink2:#d4d4d4; --muted:#8c8c8c; --line:#2a2a2a;
+  --brand:#f5f5f5; --brand-soft:#262626; --brand-softer:#171717; --on-brand:#0a0a0a;
+  --s1:#f5f5f5; --s2:#b0b0b0; --s3:#7a7a7a; --d2:7 5; --d3:1.5 4.5;
+  --good:#e5e5e5; --good-soft:#232323; --warn:#bdbdbd; --warn-soft:#1f1f1f; --bad:#ffffff; --bad-soft:#2a2a2a; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0a0a0a; --tint:#141414; --wash:#1c1c1c; --ink:#f5f5f5; --ink2:#d4d4d4; --muted:#8c8c8c; --line:#2a2a2a;
+  --brand:#f5f5f5; --brand-soft:#262626; --brand-softer:#171717; --on-brand:#0a0a0a;
+  --s1:#f5f5f5; --s2:#b0b0b0; --s3:#7a7a7a; --d2:7 5; --d3:1.5 4.5;
+  --good:#e5e5e5; --good-soft:#232323; --warn:#bdbdbd; --warn-soft:#1f1f1f; --bad:#ffffff; --bad-soft:#2a2a2a; color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.wrap{width:min(1200px,calc(100vw - 40px));margin:0 auto;padding:28px 0 80px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.crumb{color:var(--muted);font:500 13px var(--sans)}
+h1{font:600 30px/1.2 var(--sans);letter-spacing:-.015em;margin:4px 0 0}
+.sub{color:var(--muted);font-size:13.5px;margin:8px 0 0;max-width:110ch}
+.ghost{font:600 13px var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:var(--pill);padding:8px 14px;cursor:pointer}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);padding:12px 0;margin:18px 0 0;border-bottom:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none;font:600 13px var(--sans);padding:6px 12px;border-radius:var(--pill);white-space:nowrap}
+nav a:hover{background:var(--brand-soft);color:var(--brand)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 8px}
+@media (max-width:980px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;background:var(--bg)}
+.kpi.hero{background:var(--brand-softer);border-color:var(--brand-soft)}
+.kpi .l{font:600 13px var(--sans);color:var(--ink2)}
+.kpi .v{font:600 30px/1.15 var(--sans);letter-spacing:-.02em;margin-top:6px}
+.kpi .v small{font-size:16px;color:var(--muted);font-weight:500}
+.kpi .p{color:var(--muted);font-size:12.5px;margin-top:6px}
+.d{font:600 12.5px var(--sans);border-radius:var(--pill);padding:2px 8px;margin-left:6px;vertical-align:4px}
+.d.up{color:var(--good);background:var(--good-soft)}
+section{margin-top:44px}
+.h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h2{font:600 20px var(--sans);margin:0;letter-spacing:-.01em}
+h3{font:600 15.5px var(--sans);margin:26px 0 10px}
+.k{color:var(--muted);font-size:13px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;background:var(--bg)}
+.card ul{margin:0;padding-left:20px} li{margin:5px 0} li::marker{color:var(--brand)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table.t{width:100%;border-collapse:collapse}
+.t th,.t td{padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;text-align:left;vertical-align:top}
+.t tr:last-child td{border-bottom:0}
+.t th{font:500 12.5px var(--sans);color:var(--muted);background:var(--tint)}
+.t td.n,.t th.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font:600 11.5px var(--sans);padding:2px 9px;border-radius:var(--pill);margin-left:6px;white-space:nowrap;vertical-align:1px;background:var(--wash);color:var(--muted)}
+.live{color:var(--good);background:var(--good-soft)} .dev{color:var(--warn);background:var(--warn-soft)} .blk{color:var(--bad);background:var(--bad-soft)} .brand{color:var(--brand);background:var(--brand-soft)}
+.tl{border-left:2px solid var(--line);margin-left:8px;padding-left:24px}
+.tl .ev{position:relative;margin:0 0 22px}
+.tl .ev:before{content:"";position:absolute;left:-31px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--brand)}
+.tl .ev.now:before{background:var(--brand)}
+.tl .dt{font:600 15px var(--sans)} .tl ul{margin:6px 0 0;padding-left:20px;color:var(--ink2)}
+.note{color:var(--muted);font-size:12.5px;margin-top:10px;max-width:120ch}
+.chart{width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);padding:6px}
+.chart .grid{stroke:var(--line)} .chart .ax{font:11px var(--sans);fill:var(--muted)}
+.chart .rel{stroke:var(--muted);stroke-dasharray:3 4;opacity:.6} .chart .rlab{font:500 10.5px var(--sans);fill:var(--muted)}
+.chart .ln{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.chart .s1{stroke:var(--s1)} .chart .s2{stroke:var(--s2);stroke-dasharray:var(--d2)} .chart .s3{stroke:var(--s3);stroke-dasharray:var(--d3)}
+.chart .s1f{fill:var(--s1)} .chart .s2f{fill:var(--s2)} .chart .s3f{fill:var(--s3)}
+.chart .lab{font:600 12px var(--sans)} .chart .s1t{fill:var(--s1)} .chart .s2t{fill:var(--s2)} .chart .s3t{fill:var(--s3)}
+.prio{font-weight:600;white-space:nowrap} .p1{color:var(--bad)} .p2{color:var(--warn)} .p3{color:var(--muted)}
+.act td:first-child{width:34px;color:var(--muted)}
+details{margin:10px 0} summary{cursor:pointer;color:var(--brand);font:600 13px var(--sans)}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px} @media (max-width:900px){.board{grid-template-columns:1fr}}
+.col{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:var(--tint)}
+.col h4{margin:0 0 10px;font:600 13px var(--sans);color:var(--ink2);display:flex;justify-content:space-between}
+.item{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13.5px}
+.item b{display:block;font-weight:600;margin-bottom:2px} .item span{color:var(--muted);font-size:12.5px}
+code{font:12.5px var(--mono);background:var(--wash);padding:1px 6px;border-radius:6px}
+.foot{color:var(--muted);font-size:12.5px;margin-top:40px}
+@media print{nav,.ghost{display:none}.kpi,.card,.scroll,.chart,.col{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <div><div class="crumb">Loans24 · C2C AI loan calling (Neha) + finance WhatsApp bot</div>
+  <h1>C2C loan calling — work done and results</h1>
+  <div class="sub">13 Nov – 16 Dec 2026 · ElevenLabs agent called through the Airo campaign, plus the finance WhatsApp bot on Airo · Call numbers come from the tool results in each call; internal test numbers excluded.</div></div>
+  <button class="ghost" id="theme" aria-label="Switch light or dark theme">◐</button>
+</div>
+<nav><a href="#summary">Summary</a><a href="#tracker">Tracker</a><a href="#results">Results</a><a href="#latest">Latest analyses</a><a href="#timeline">What we built</a><a href="#wa">WhatsApp bot</a><a href="#tools">Monitoring</a><a href="#issues">Open issues</a><a href="#actions">Action items</a></nav>
+
+<div class="cards">
+  <div class="kpi hero"><div class="l">Calls made (25 Nov – 15 Dec)</div><div class="v">77,721</div><div class="p">71,462 connected</div></div>
+  <div class="kpi hero"><div class="l">Reached a credit decision</div><div class="v">2,022</div><div class="p">1,122 were loan offers</div></div>
+  <div class="kpi"><div class="l">Reply rate, week 1 → week 3</div><div class="v">58.9%<span class="d up">+16.2 pts</span></div><div class="p">from 42.7% · 15 Dec: 60.9%</div></div>
+  <div class="kpi"><div class="l">Wants a loan, week 1 → week 3</div><div class="v">29.9%<span class="d up">+12.2 pts</span></div><div class="p">from 17.7% · 15 Dec: 31.8%</div></div>
+  <div class="kpi"><div class="l">Consent or further, week 1 → week 3</div><div class="v">15.7%<span class="d up">+5.5 pts</span></div><div class="p">from 10.2% · 15 Dec: 16.9%</div></div>
+  <div class="kpi"><div class="l">Credit decisions per week</div><div class="v">1,041<span class="d up">2.4×</span></div><div class="p">from 429 · offers 266 → 566</div></div>
+  <div class="kpi"><div class="l">WhatsApp CRMs from calls (15 Dec, by 6:30 PM)</div><div class="v">313</div><div class="p">vs 166 on 9 Dec · ~22% reply within 1 hour</div></div>
+  <div class="kpi"><div class="l">Offer sent on WhatsApp (Main, 16 Dec)</div><div class="v">19<small> / 19</small></div><div class="p">every offer call sent the details</div></div>
+</div>
+
+<section id="summary"><div class="h"><h2>Summary</h2></div>
+<div class="card"><ul>
+<li><b>Calling went live on 25 Nov.</b> Up to 15 Dec the agent made <b>77,721 calls</b>; <b>2,022</b> reached a credit decision and <b>1,122</b> of those were loan offers (final or pre-approved).</li>
+<li><b>Week 1 vs week 3 (26 Nov–2 Dec vs 8–14 Dec):</b> reply rate 42.7% → 58.9%, wants a loan 17.7% → 29.9%, consent or further 10.2% → 15.7%, while volume nearly doubled (18,836 → 36,127 calls). 15 Dec held the new level (60.9% / 31.8% / 16.9%).</li>
+<li>The agent went from one long prompt on test servers to a production setup: <b>6 step-by-step procedures</b>, all loan tools on production APIs, WhatsApp templates, callback booking, test-drive hand-off, TVR booking for Amber leads, and now <b>offer details sent on WhatsApp</b>.</li>
+<li>Every change was tested on a separate branch (simulated-call suite, up to 284 runs per release) before going live, with a backup kept for rollback.</li>
+</ul></div></section>
+
+<section id="tracker"><div class="h"><h2>Tracker</h2><span class="k">Where each piece of work stands on 16 Dec</span></div>
+<div class="board">
+ <div class="col"><h4>Done and live <span class="tag live">15–16 Dec</span></h4>
+  <div class="item"><b>15 Dec release merged to Main</b><span>Consent line, PIN wording, car-name opener, banking wording</span></div>
+  <div class="item"><b>Offer on WhatsApp</b><span>Live on Main; 19/19 offer calls sent it on 16 Dec</span></div>
+  <div class="item"><b>Fair opener A/B</b><span>Status branch now differs from Main only in the opening line (70/30)</span></div>
+  <div class="item"><b>WhatsApp bot: 6-month statement answer</b><span>Told only when the customer asks; test + prod</span></div>
+  <div class="item"><b>KUV100 pronunciation</b><span>Dictionary rule live</span></div>
+  <div class="item"><b>Chat viewer Banking filter</b><span>858 banking chats in one place</span></div>
+ </div>
+ <div class="col"><h4>In progress / watching <span class="tag dev">This week</span></h4>
+  <div class="item"><b>Opener A/B result</b><span>Compare after ~2 full days, returning leads only</span></div>
+  <div class="item"><b>Banking-link company-name error</b><span>No failures since 15 Dec 18:00; confirm with another day</span></div>
+  <div class="item"><b>Bank-statement upload failures</b><span>"Unable to download document" and backend errors</span></div>
+  <div class="item"><b>Basic-details drop-offs</b><span>512 calls in 1.5 days; PIN step is 42% of them</span></div>
+ </div>
+ <div class="col"><h4>Next weeks <span class="tag brand">Plan</span></h4>
+  <div class="item"><b>1. Banking lead push</b><span>Understand the follow-up logic for banking cases, then fill gaps</span></div>
+  <div class="item"><b>2. WhatsApp funnel after CRMs</b><span>Check customers move forward after each template</span></div>
+  <div class="item"><b>3. Clickstream drop-offs</b><span>Where people leave in the app and the loan journey</span></div>
+  <div class="item"><b>4. Clickstream + lead push priority</b><span>Reach the highest-intent drop-offs first</span></div>
+  <div class="item"><b>Parked</b><span>Call context for the WhatsApp bot (phase 2)</span></div>
+ </div>
+</div></section>
+
+<section id="results"><div class="h"><h2>Results</h2><span class="k">Rates out of connected calls · dashed lines mark releases</span></div>
+<svg viewBox="0 0 900 270" class="chart" role="img" aria-label="Daily reply, wants-loan and consent rates"><line x1="44" x2="890" y1="236.0" y2="236.0" class="grid"/><text x="36" y="240.0" class="ax" text-anchor="end">0%</text><line x1="44" x2="890" y1="204.6" y2="204.6" class="grid"/><text x="36" y="208.6" class="ax" text-anchor="end">10%</text><line x1="44" x2="890" y1="173.1" y2="173.1" class="grid"/><text x="36" y="177.1" class="ax" text-anchor="end">20%</text><line x1="44" x2="890" y1="141.7" y2="141.7" class="grid"/><text x="36" y="145.7" class="ax" text-anchor="end">30%</text><line x1="44" x2="890" y1="110.3" y2="110.3" class="grid"/><text x="36" y="114.3" class="ax" text-anchor="end">40%</text><line x1="44" x2="890" y1="78.9" y2="78.9" class="grid"/><text x="36" y="82.9" class="ax" text-anchor="end">50%</text><line x1="44" x2="890" y1="47.4" y2="47.4" class="grid"/><text x="36" y="51.4" class="ax" text-anchor="end">60%</text><line x1="44" x2="890" y1="16.0" y2="16.0" class="grid"/><text x="36" y="20.0" class="ax" text-anchor="end">70%</text><text x="44.0" y="258" class="ax" text-anchor="middle">25/11</text><text x="128.6" y="258" class="ax" text-anchor="middle">27/11</text><text x="213.2" y="258" class="ax" text-anchor="middle">29/11</text><text x="297.8" y="258" class="ax" text-anchor="middle">01/12</text><text x="382.4" y="258" class="ax" text-anchor="middle">03/12</text><text x="467.0" y="258" class="ax" text-anchor="middle">05/12</text><text x="551.6" y="258" class="ax" text-anchor="middle">07/12</text><text x="636.2" y="258" class="ax" text-anchor="middle">09/12</text><text x="720.8" y="258" class="ax" text-anchor="middle">11/12</text><text x="805.4" y="258" class="ax" text-anchor="middle">13/12</text><text x="890.0" y="258" class="ax" text-anchor="end">15/12</text><line x1="255.5" x2="255.5" y1="16" y2="236" class="rel"/><text x="259.5" y="230" class="rlab">New voice</text><line x1="636.2" x2="636.2" y1="16" y2="236" class="rel"/><text x="640.2" y="230" class="rlab">Callbacks + PAN WA</text><line x1="805.4" x2="805.4" y1="16" y2="236" class="rel"/><text x="809.4" y="230" class="rlab">PIN v2</text><polyline points="44.0,94.3 86.3,89.5 128.6,107.8 170.9,117.8 213.2,120.3 255.5,96.1 297.8,88.3 340.1,82.6 382.4,81.1 424.7,81.4 467.0,75.7 509.3,72.3 551.6,76.7 593.9,67.9 636.2,52.8 678.5,47.1 720.8,53.4 763.1,49.3 805.4,50.3 847.7,46.5 890.0,44.6" class="ln s1"/><circle cx="890.0" cy="44.6" r="3.5" class="dot s1f"/><text x="884" y="35.6" class="lab s1t" text-anchor="end">Replied 60.9%</text><polyline points="44.0,178.5 86.3,170.9 128.6,178.8 170.9,185.4 213.2,188.2 255.5,174.4 297.8,178.5 340.1,176.6 382.4,178.2 424.7,177.5 467.0,169.7 509.3,170.6 551.6,168.1 593.9,167.8 636.2,143.9 678.5,138.9 720.8,144.2 763.1,137.0 805.4,143.3 847.7,135.4 890.0,136.1" class="ln s2"/><circle cx="890.0" cy="136.1" r="3.5" class="dot s2f"/><text x="884" y="127.1" class="lab s2t" text-anchor="end">Wants loan 31.8%</text><polyline points="44.0,198.3 86.3,194.2 128.6,203.3 170.9,206.5 213.2,208.0 255.5,198.6 297.8,204.9 340.1,203.6 382.4,209.0 424.7,204.6 467.0,202.4 509.3,201.4 551.6,199.2 593.9,199.5 636.2,181.6 678.5,184.1 720.8,186.7 763.1,186.3 805.4,188.5 847.7,182.9 890.0,182.9" class="ln s3"/><circle cx="890.0" cy="182.9" r="3.5" class="dot s3f"/><text x="884" y="173.9" class="lab s3t" text-anchor="end">Consent or further 16.9%</text></svg>
+<details><summary>Show day-by-day table</summary><div class="scroll"><table class="t"><thead><tr><th>Day</th><th>Calls</th><th>Replied</th><th>Wants loan</th><th>Consent or further</th><th>Credit decisions</th></tr></thead><tbody><tr><td>25 Nov</td><td>144</td><td>45.1%</td><td>18.3%</td><td>12.0%</td><td>9</td></tr><tr><td>26 Nov</td><td>894</td><td>46.6%</td><td>20.7%</td><td>13.3%</td><td>33</td></tr><tr><td>27 Nov</td><td>1,883</td><td>40.8%</td><td>18.2%</td><td>10.4%</td><td>46</td></tr><tr><td>28 Nov</td><td>3,315</td><td>37.6%</td><td>16.1%</td><td>9.4%</td><td>63</td></tr><tr><td>29 Nov</td><td>3,458</td><td>36.8%</td><td>15.2%</td><td>8.9%</td><td>75</td></tr><tr><td>30 Nov</td><td>2,648</td><td>44.5%</td><td>19.6%</td><td>11.9%</td><td>74</td></tr><tr><td>1 Dec</td><td>3,399</td><td>47.0%</td><td>18.3%</td><td>9.9%</td><td>75</td></tr><tr><td>2 Dec</td><td>3,239</td><td>48.8%</td><td>18.9%</td><td>10.3%</td><td>67</td></tr><tr><td>3 Dec</td><td>2,562</td><td>49.3%</td><td>18.4%</td><td>8.6%</td><td>47</td></tr><tr><td>4 Dec</td><td>3,192</td><td>49.2%</td><td>18.6%</td><td>10.0%</td><td>70</td></tr><tr><td>5 Dec</td><td>4,563</td><td>51.0%</td><td>21.1%</td><td>10.7%</td><td>110</td></tr><tr><td>6 Dec</td><td>4,091</td><td>52.1%</td><td>20.8%</td><td>11.0%</td><td>85</td></tr><tr><td>7 Dec</td><td>2,802</td><td>50.7%</td><td>21.6%</td><td>11.7%</td><td>64</td></tr><tr><td>8 Dec</td><td>2,497</td><td>53.5%</td><td>21.7%</td><td>11.6%</td><td>58</td></tr><tr><td>9 Dec</td><td>2,754</td><td>58.3%</td><td>29.3%</td><td>17.3%</td><td>86</td></tr><tr><td>10 Dec</td><td>4,075</td><td>60.1%</td><td>30.9%</td><td>16.5%</td><td>132</td></tr><tr><td>11 Dec</td><td>5,970</td><td>58.1%</td><td>29.2%</td><td>15.7%</td><td>196</td></tr><tr><td>12 Dec</td><td>8,037</td><td>59.4%</td><td>31.5%</td><td>15.8%</td><td>217</td></tr><tr><td>13 Dec</td><td>7,269</td><td>59.1%</td><td>29.5%</td><td>15.1%</td><td>184</td></tr><tr><td>14 Dec</td><td>5,525</td><td>60.3%</td><td>32.0%</td><td>16.9%</td><td>170</td></tr><tr><td>15 Dec</td><td>5,404</td><td>60.9%</td><td>31.8%</td><td>16.9%</td><td>161</td></tr></tbody></table></div></details>
+<p class="note">"Replied" = the customer said anything (not voicemail). "Wants loan" = the customer agreed and the agent looked up their application. "Consent or further" = consent given, or already past it. Change over time also depends on which leads the dialer sends (re-dialled customers reply less), so not all of it comes from the agent. The biggest single step was 9 Dec, the day the callback and PAN-WhatsApp release went live. 16 Dec is a part day and not shown.</p>
+<h3>Measured in controlled tests</h3>
+<div class="scroll"><table class="t wrapcells">
+<thead><tr><th>What was compared</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>First rework of the agent vs original (13 Nov, 23 simulated scenarios)</td><td>96% pass vs 77% pass</td></tr>
+<tr><td>Step-by-step procedures vs single long prompt (16 Nov)</td><td>58/64 vs 54/64 pass; new behaviours 8/8 vs 0/8; 37% fewer tokens per turn (17.5k vs 27.6k) at the same speed</td></tr>
+<tr><td>Model switch to Claude Haiku 5.5 (18 Nov)</td><td>Wrong-script slips (Gujarati/Urdu words in Hindi calls) and leaked internal text went to 0 in 134 runs; 131/134 pass</td></tr>
+<tr><td>PIN code flow fix (4 Dec)</td><td>9/9 PIN scenarios vs 5/9 before</td></tr>
+<tr><td>PIN v2 with PINCODE WhatsApp (13 Dec)</td><td>24/24 PIN scenarios vs 12/24 on the previous version</td></tr>
+<tr><td>Replay of 15 real failed calls (7 Dec)</td><td>Old version failed 9 of 15; the new version passed all after fixes</td></tr>
+<tr><td>Null opening line problem (12–14 Dec)</td><td>Calls with an empty "summary" opening fell from over 1,000 (12 Dec) to 144 (13 Dec) to 1 (14 Dec)</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="latest"><div class="h"><h2>Latest analyses (15–16 Dec)</h2></div>
+<div class="grid2">
+ <div class="card"><h3 style="margin-top:0">WhatsApp CRMs from calls</h3><ul>
+  <li><b>313</b> sent to 288 customers by 6:30 PM on 15 Dec, vs <b>166</b> at the same time on 9 Dec (last normal day before the outage).</li>
+  <li>Reply rate steady at about <b>22%</b> within an hour, so almost twice as many customers reach the WhatsApp bot from calls.</li></ul></div>
+ <div class="card"><h3 style="margin-top:0">PINCODE WhatsApp (15 Dec)</h3><ul>
+  <li><b>71</b> sent to 66 customers → <b>14</b> replied → <b>5</b> passed the PIN step → <b>1</b> finished basic details.</li>
+  <li>The template brings replies, but few customers finish the next steps.</li></ul></div>
+ <div class="card"><h3 style="margin-top:0">Details already on file (15 Dec)</h3><ul>
+  <li><b>521</b> calls (488 customers) had personal details saved at the start; <b>379</b> had full basic details.</li>
+  <li><b>145</b> customers at "consent needed" already had name, PIN, PAN and date of birth.</li>
+  <li>With a PIN on file, the agent still asked for it again <b>16</b> times (confirmed it 42 times).</li></ul></div>
+ <div class="card"><h3 style="margin-top:0">Basic-details drop-offs (15 Dec + 16 Dec to 13:47)</h3><ul>
+  <li><b>512</b> calls gave consent but did not finish basic details.</li>
+  <li>PIN not captured or not serviceable <b>130</b> · hung up at the PIN question <b>84</b> (together <b>42%</b>) · submit rejected <b>69</b> · PAN not given <b>63</b> · asked for a callback <b>47</b> · other <b>101</b>.</li></ul></div>
+ <div class="card"><h3 style="margin-top:0">Bank statement upload (WhatsApp, 16 Dec to ~16:25)</h3><ul>
+  <li><b>16</b> customers uploaded (24 attempts); <b>15</b> were sent the banking link, all successfully.</li>
+  <li>All 6 months accepted: 2 · months missing: 2 · nothing readable: 1 · result not shown: 7 · download error: 1 (fixed on retry) · backend error: 2 (did not come back).</li>
+  <li>Company name came up once, on the PDF path, and was resolved.</li></ul></div>
+ <div class="card"><h3 style="margin-top:0">Call context for the WhatsApp bot</h3><ul>
+  <li>Only <b>7%</b> of WhatsApp customers (769 of 11,509) started within 48 hours after a call.</li>
+  <li>The "Chat for car loan" button is sent at test-drive booking: 503 tapped it after a call and 252 tapped and left.</li>
+  <li>Plan: first a step-specific first reply to that button; full call context later (phase 2).</li></ul></div>
+</div></section>
+
+<section id="timeline"><div class="h"><h2>What we built (in order)</h2></div>
+<div class="tl">
+<div class="ev"><div class="dt">13 Nov — Testing and first rework</div><ul>
+<li>Set up a separate test branch and an automatic simulated-call test suite; it is used for every change since.</li>
+<li>Found the root cause of "OTP expired" on stage: the consent tool was hard-coded to the link method instead of OTP.</li>
+<li>Found that the status lookup in Weave cached results for about 5 minutes, so the agent saw old loan status after consent. Fixed by moving to the direct lead-status API.</li></ul></div>
+
+<div class="ev"><div class="dt">16 Nov — Moved to production and restructured</div><ul>
+<li>All loan tools and both Weave chains (status, credit offer) switched to production APIs and verified with real leads.</li>
+<li>Rebuilt the agent as a short base prompt (82k → 28k characters) plus 6 procedures: consent, basic details, address, credit offer, help/callback, re-engagement.</li>
+<li>Added handling for leads with no application yet (go straight to consent) and a re-engagement step for "not now" or cash buyers.</li>
+<li>Fixed pronunciation of PIN, PAN, SMS and city names with a pronunciation dictionary only for this agent (the shared one is used by 9 other agents and was not touched).</li></ul></div>
+
+<div class="ev"><div class="dt">17–19 Nov — Fixes from real calls</div><ul>
+<li>Correct routing for customers who are halfway through (resume at the right step), and returning customers with offers ready.</li>
+<li>PAN privacy: stored PAN, name or date of birth is never read out to the caller.</li>
+<li>Model changed to Claude Haiku 5.5 to stop wrong-script words and leaked internal text.</li>
+<li>Approved answers for CIBIL, disbursal time and negotiation questions added (knowledge base v3).</li></ul></div>
+
+<div class="ev"><div class="dt">20–23 Nov — WhatsApp consent, car details and callbacks</div><ul>
+<li>WhatsApp consent flow: the agent re-checks status after "Yes, I accept" instead of re-sending.</li>
+<li>Car model, test-drive date/time and car price from the CRM now reach the agent, so it can name the customer's car.</li>
+<li>Callback rules: the agent always confirms a clear callback time and ends the call properly when the customer is busy.</li></ul></div>
+
+<div class="ev"><div class="dt">25–26 Nov — Live calling and measurement</div><ul>
+<li>Calling started on 25 Nov. Daily dashboard built from tool results in each call.</li>
+<li>6 post-call evaluations added on the Airo campaign (funnel stage, drop-off reason, WhatsApp hand-off, journey detail, tool mistakes, loan interest).</li>
+<li>Voice A/B test (50/50) started. WhatsApp templates (PAN, address, banking, continue) used instead of plain form links — on 26 Nov 25 of 25 links should have been templates.</li></ul></div>
+
+<div class="ev"><div class="dt">27–30 Nov — Wording, voice and hand-off</div><ul>
+<li>Simpler questions ("job ya khud ka business?", "ghar khud ka hai ya rented?"); stopped the agent from saying internal step names out loud.</li>
+<li>Reply-rate drop on 29 Nov explained: re-dialled repeat customers grew from 0% to 33% of calls and reply far less (about 25% vs 41%).</li>
+<li>5 voices tested; the winning voice and a new opening line with the car model went live on 30 Nov.</li>
+<li>Saved details reused (PIN, PAN, job) instead of asking again; test-drive requests handed to the test-drive agent.</li></ul></div>
+
+<div class="ev"><div class="dt">1–2 Dec — Offer pitch, languages, PAN prefill</div><ul>
+<li>Natural loan-offer pitch (amount and EMI first, then rate, tenure and charges on request); voicemail detection and correct voicemail message.</li>
+<li>Tamil, Telugu, Malayalam and Kannada versions of the agent built (not live yet).</li>
+<li>Tools made non-interruptible so a customer talking does not cancel a submit; closing and hang-up fixes.</li>
+<li>PAN prefill tested live on 40% of traffic; address locality step fixed after a real failed call.</li></ul></div>
+
+<div class="ev"><div class="dt">3–8 Dec — PAN API outage and PIN flow</div><ul>
+<li>PAN check API went down on 3 Dec and will not return. Built a permanent no-PAN path: save details, send the PAN WhatsApp template, offer a callback.</li>
+<li>PIN code capture rebuilt (grouped read-back, first-digit check); prompt slimmed 65k → 45k characters without losing rules.</li>
+<li>PAN WhatsApp is now always sent when PAN is not captured (on 8 Dec, 37% of no-PAN calls ended without it).</li></ul></div>
+
+<div class="ev"><div class="dt">9–11 Dec — Callback API, language lock, TVR</div><ul>
+<li>Callbacks now booked through the production follow-up API with the customer's time (replaces the old supervisor tool).</li>
+<li>Agent asks for the name "as on PAN card" (8 Dec had 16 name-vs-PAN rejections) and never claims a WhatsApp was sent if it was not.</li>
+<li>Language lock for all agents; Weave credit chain now returns the credit channel (Amber/Green).</li>
+<li>TVR call booking for Amber leads in credit check went live on 11 Dec.</li></ul></div>
+
+<div class="ev"><div class="dt">12–14 Dec — PIN v2, opening lines</div><ul>
+<li>PIN v2 live on 13 Dec: PINCODE WhatsApp template sent automatically when PIN capture fails (85 sends on 13 Dec, 84 accepted by the WhatsApp API).</li>
+<li>Opening line now comes from a Weave pre-fetch. Status-based opening lines (consent pending, PAN pending, offer ready, rejected, callback, etc.) live on 30% of calls since 14 Dec 15:50.</li>
+<li>Found the cause of empty opening lines: the lead-status API returns an error for some numbers and the Weave chain then outputs nothing.</li></ul></div>
+
+<div class="ev now"><div class="dt">15 Dec — Release merged to Main, offer on WhatsApp <span class="tag live">Live</span></div><ul>
+<li>"Improvements" branch merged into Main: clearer consent line, new wording when PIN capture fails, opening line names the customer's car ({{make}} {{model}}), banking step says a WhatsApp message is coming.</li>
+<li><b>Offer on WhatsApp:</b> new tool sends the offer details on WhatsApp as soon as an offer exists or arrives on the call; agent says "aapka loan offer aa gaya hai…". Tested on the test lead, then merged to Main.</li>
+<li>Traffic: Main 70% / Status-based opening lines 30%.</li>
+<li>KUV100 pronunciation fixed in the agent's dictionary ("K U V hundred").</li>
+<li>WhatsApp chat viewer refreshed (11,465 chats) and a <b>Banking</b> filter added (858 chats).</li></ul></div>
+<div class="ev now"><div class="dt">16 Dec — Fair A/B, WhatsApp brain, funnel deep-dives <span class="tag live">Live</span></div><ul>
+<li>All 15 Dec improvements also applied to the Status branch, so <b>only the opening line differs</b> between Main and the test from ~14:30. This makes the opener comparison fair.</li>
+<li>Finance WhatsApp bot (test and prod): if a customer asks how many months of bank statement are needed, the bot says <b>the last 6 months</b>. It never brings this up on its own.</li>
+<li>Offer on WhatsApp working on Main: <b>19 of 19</b> offer calls sent the message (to 13:47).</li>
+<li>Analyses: details already on file at call start, PINCODE WhatsApp follow-through, bank-statement upload cases, basic-details drop-offs (see below).</li></ul></div>
+</div>
+</section>
+
+<section id="wa"><div class="h"><h2>Finance WhatsApp bot (Airo)</h2></div>
+<div class="card"><ul>
+<li><b>Production migration (14–21 Nov):</b> 16 loan tools moved to production APIs one by one, each verified; loan journey pieces, knowledge base and 4 new tools added to the production bot.</li>
+<li><b>OTP loop root cause found (21 Nov, via Langfuse):</b> Airo does not keep earlier tool results between turns, so the bot loses the OTP request id. Needs a platform or backend fix (see action items).</li>
+<li><b>Fixes on production:</b> company-name loop at bank-statement upload (29 Nov), broken "Content-Type" header that failed 10 times on 28 Nov, PAN photo handling (8 Dec), PIN code template handling (9 Dec), callback tool switched to the working callback chain (14 Dec).</li>
+<li><b>Customer wording (14 Dec):</b> the bot now says "code" instead of OTP or verification; buttons renamed "Send code", "Send new code" and "Send code again"; old buttons still work.</li>
+<li><b>Visibility:</b> WhatsApp dashboard (prod bot, from 1 Dec) with rejection reasons per step, and a chat viewer (customer data masked) for review.</li>
+
+<li><b>Banking (15–16 Dec):</b> the banking-link company-name error has not appeared since 15 Dec 18:00. The employer name is now asked only for PDF statement upload. The bot answers "how many months?" with 6 months, only when asked.</li>
+</ul></div></section>
+
+<section id="tools"><div class="h"><h2>Monitoring and reporting built</h2></div>
+<div class="card"><ul>
+<li><b>Daily calls dashboard</b> (<code>reports/dashboard/loan-calls-brief-all.html</code>): calls, replies, funnel, outcomes, PIN/PAN/address success, callbacks, WhatsApp sends — every number checked against the tool results in each call and against ElevenLabs call counts.</li>
+<li><b>WhatsApp bot dashboard and chat viewer</b> (<code>reports/dashboard/wa-prod-bot.html</code>, <code>reports/wa_chats/</code>).</li>
+<li><b>Simulated-call test suite</b> with scenarios for every step and every bug found in live calls; used before every release.</li>
+<li><b>Post-call evaluations</b> on the Airo campaign (6 checks) and 39 analysis items on ElevenLabs (on a test branch).</li>
+<li><b>Proposal</b> (Linear) to use loan-button clicks and Form 1/Form 2 drop-offs to drive WhatsApp nudges and AI calls.</li>
+
+<li><b>Chat viewer on GitHub Pages</b> (password protected), refreshed to 15 Dec with a Banking filter.</li>
+</ul></div></section>
+
+<section id="issues"><div class="h"><h2>Open issues</h2><span class="k">From the latest calls and chats (14–16 Dec)</span></div>
+<div class="scroll"><table class="t"><thead><tr><th>Issue</th><th>Size</th><th>Cause found</th></tr></thead><tbody>
+<tr><td><b>Basic-details submit rejected</b> <span class="tag blk">biggest</span></td><td>56 of 97 submits failed on 14 Dec; 69 drop-offs on 15–16 Dec</td><td>Mostly PAN misheard or not matching the name. The API returns only "HTTP 400" with no reason.</td></tr>
+<tr><td><b>Drop-off at the PIN step</b> <span class="tag blk">new</span></td><td>214 of 512 basic-details drop-offs (42%)</td><td>PIN not captured, not serviceable, or the customer hangs up when asked. PINCODE WhatsApp brings few back (1 of 66 finished).</td></tr>
+<tr><td>Saved details asked again</td><td>145 customers at "consent needed" had full details; PIN asked again 16 times</td><td>Agent does not always confirm what is already on file.</td></tr>
+<tr><td>Background sounds treated as speech</td><td>51 calls, 70 turns (14 Dec)</td><td>Speech-to-text writes sound labels ("horn ki awaaz") and the agent replies to them.</td></tr>
+<tr><td>Bank statement upload errors (WhatsApp)</td><td>2 backend errors, 1 download error, 3 incomplete statements (16 Dec)</td><td>Backend "Error calling API"; customers sending fewer than 6 months.</td></tr>
+<tr><td>Calls cut at 10 minutes</td><td>9 calls (14 Dec)</td><td>600 s limit; mostly calls handed to the car-search agent.</td></tr>
+<tr><td>PIN check rejected</td><td>41 of 360 checks (11%, 14 Dec)</td><td>Check API returns HTTP 400; may include valid PINs missing from the lookup.</td></tr>
+</tbody></table></div></section>
+
+<section id="actions"><div class="h"><h2>Action items</h2></div>
+<h3>Agent and WhatsApp bot (our side)</h3>
+<div class="scroll"><table class="t act"><thead><tr><th>#</th><th>Action</th><th>Priority</th><th>Why</th></tr></thead><tbody>
+<tr><td>1</td><td>Read PAN back letter by letter and check it before submitting (4th letter "P", 5th letter = surname initial).</td><td class="prio p1">High</td><td>Submit rejections are the biggest loss among customers who got furthest.</td></tr>
+<tr><td>2</td><td>Confirm details already on file instead of asking again (PIN, PAN, name).</td><td class="prio p1">High</td><td>145 customers had everything saved at the consent step.</td></tr>
+<tr><td>3</td><td>PIN step: simpler fallback (ask the area or city), and help on WhatsApp by area name.</td><td class="prio p1">High</td><td>42% of basic-details drop-offs happen at the PIN.</td></tr>
+<tr><td>4</td><td>WhatsApp: step-specific first reply to "Chat for car loan" using the status check.</td><td class="prio p2">Medium</td><td>252 customers tapped it after a call and left.</td></tr>
+<tr><td>5</td><td>WhatsApp: ask the employer name before a PDF upload; send a reminder 1–2 hours after a CRM with no reply.</td><td class="prio p2">Medium</td><td>Avoids the upload error; most replies come within the first hours.</td></tr>
+<tr><td>6</td><td>Turn off the PAN fetch tool on the prod WhatsApp bot (as on the test bot).</td><td class="prio p2">Medium</td><td>The PAN service is down permanently; calls only fail.</td></tr>
+<tr><td>7</td><td>Opener A/B: compare Main vs Status after 2 full days, returning leads only; keep or drop.</td><td class="prio p2">Medium</td><td>The test has been fair since 16 Dec ~14:30.</td></tr>
+<tr><td>8</td><td>Turn off sound tags in speech-to-text, or tell the agent to ignore them; review the 10-minute limit.</td><td class="prio p2">Medium</td><td>Agent answers noise; engaged customers get cut off.</td></tr>
+<tr><td>9</td><td>South-language agents pilot; 16 kHz audio with Airo; analysis items on Main.</td><td class="prio p3">Low</td><td>Built and waiting.</td></tr>
+</tbody></table></div>
+<h3>Needs another team or a decision</h3>
+<div class="scroll"><table class="t act"><thead><tr><th>#</th><th>Action</th><th>Priority</th><th>Why</th></tr></thead><tbody>
+<tr><td>10</td><td>Loans API: return the reason for submit rejections instead of bare HTTP 400.</td><td class="prio p1">High</td><td>Agent cannot tell the customer what to fix.</td></tr>
+<tr><td>11</td><td>Banking cases: finish the lead-push / follow-up logic.</td><td class="prio p1">High</td><td>Customers at banking need a reliable next touch.</td></tr>
+<tr><td>12</td><td>Backend: confirm every booked callback is dialled.</td><td class="prio p1">High</td><td>Earlier checks found accepted follow-ups not dialled.</td></tr>
+<tr><td>13</td><td>Clickstream data for app and loan-journey drop-offs, tied to lead-push priority.</td><td class="prio p2">Medium</td><td>Proposal in Linear (AIN-330).</td></tr>
+<tr><td>14</td><td>Airo WhatsApp: keep tool results between turns (OTP loop); fix the "Offer Details" button pointing to the test bot.</td><td class="prio p2">Medium</td><td>Root cause of the OTP loop; seen in customer chats.</td></tr>
+<tr><td>15</td><td>Weave: "Continue on Error" on the lead-status step of the opening-line chain.</td><td class="prio p3">Low</td><td>Prevents empty opening lines.</td></tr>
+<tr><td>16</td><td>Business decisions: low-income/student and third-party/NRI applicants; per-minute cost for a cost view.</td><td class="prio p3">Low</td><td>Agent saves details instead of submitting.</td></tr>
+</tbody></table></div></section>
+
+<p class="foot">Sources: ElevenLabs call records 25 Nov – 16 Dec (tool results per call), Airo and Langfuse traces for WhatsApp, release notes for each change. Updated 16 Dec 2026.</p>
+</div>
 <script>
-const E={"v":1,"iter":600000,"salt":"I9QtaRFwV7kgsxvY0bUaJA==","iv":"W2zSouzfmO+WdfOZ","ct":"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"};
-const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const err=document.getElementById('err');err.textContent='Opening…';
- try{const s=crypto.subtle;const base=await s.importKey('raw',new TextEncoder().encode(document.getElementById('pw').value),'PBKDF2',false,['deriveKey']);
-  const key=await s.deriveKey({name:'PBKDF2',salt:ub(E.salt),iterations:E.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-  const gz=await s.decrypt({name:'AES-GCM',iv:ub(E.iv)},key,ub(E.ct));
-  const html=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-  const h=location.hash;document.open();document.write(html);document.close();
-  if(h)setTimeout(()=>{const t=document.querySelector(h);if(t)t.scrollIntoView()},50);
- }catch(e){err.textContent='Wrong password.'}};
-</script></body></html>
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,cur=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.setAttribute('data-theme',cur==='dark'?'light':'dark')};
+</script>
+</body>
+</html>
