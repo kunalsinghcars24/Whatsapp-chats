@@ -51,7 +51,12 @@ def parse_in(raw):
     texts, media = [], []
     if isinstance(c, str):
         j = loads2(c) if c.strip().startswith('{') else None
-        texts.append(j.get('user_text', '') if isinstance(j, dict) else c)
+        if isinstance(j, dict):
+            texts.append(j.get('user_text', ''))
+            if j.get('image_url'): media.append('photo')
+            if j.get('document_url'): media.append('document')
+        else:
+            texts.append(c)
     elif isinstance(c, list):
         for part in c:
             if not isinstance(part, dict): continue
